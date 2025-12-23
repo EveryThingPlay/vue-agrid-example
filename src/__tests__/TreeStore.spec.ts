@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { TreeStore } from '../stores/index'
 
-describe('TreeStore', () => {
+describe('treeStore', () => {
   let treeStore: TreeStore
   const mockItems = [
     { id: 1, label: 'Root 1' },
@@ -97,7 +97,7 @@ describe('TreeStore', () => {
     it('should return all descendants recursively', () => {
       const allChildren = treeStore.getAllChildren(1)
       expect(allChildren.length).toBe(3)
-      expect(allChildren.map((item) => item.id)).toEqual([2, 3, 4])
+      expect(allChildren.map(item => item.id)).toEqual([2, 3, 4])
     })
 
     it('should return empty array when no descendants', () => {
@@ -119,7 +119,7 @@ describe('TreeStore', () => {
       ])
       const allChildren = store.getAllChildren(1)
       expect(allChildren.length).toBe(3)
-      expect(allChildren.map((item) => item.id)).toEqual([2, 3, 4])
+      expect(allChildren.map(item => item.id)).toEqual([2, 3, 4])
     })
 
     it('should work with string ids', () => {
@@ -129,7 +129,7 @@ describe('TreeStore', () => {
         { id: 'c', parent: 'b', label: 'C' },
       ])
       const allChildren = storeWithStringIds.getAllChildren('a')
-      expect(allChildren.map((item) => item.id)).toEqual(['b', 'c'])
+      expect(allChildren.map(item => item.id)).toEqual(['b', 'c'])
     })
   })
 
@@ -165,7 +165,7 @@ describe('TreeStore', () => {
       ])
       const parents = storeWithStringIds.getAllParents('c')
       expect(parents.length).toBe(2)
-      expect(parents.map((item) => item.id)).toEqual(['b', 'a'])
+      expect(parents.map(item => item.id)).toEqual(['b', 'a'])
     })
 
     it('should handle missing parent gracefully', () => {
@@ -265,7 +265,7 @@ describe('TreeStore', () => {
     it('should throw error when item not found', () => {
       const nonExistentItem = { id: 999, label: 'Non-existent' }
       expect(() => treeStore.updateItem(nonExistentItem)).toThrow(
-        'Item with id 999 not found'
+        'Item with id 999 not found',
       )
     })
 
@@ -286,7 +286,7 @@ describe('TreeStore', () => {
     it('should throw specific error message with correct id', () => {
       const nonExistentItem = { id: 'missing', label: 'Missing' }
       expect(() => treeStore.updateItem(nonExistentItem)).toThrow(
-        'Item with id missing not found'
+        'Item with id missing not found',
       )
     })
   })
