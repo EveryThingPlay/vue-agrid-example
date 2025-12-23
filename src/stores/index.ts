@@ -1,7 +1,7 @@
 class TreeStore {
   items: Item[]
 
-  constructor(items: Item[]) {
+  constructor(items: Item[] = []) {
     this.items = items
   }
 
@@ -37,7 +37,7 @@ class TreeStore {
     const result: Item[] = []
     let currentItem = this.getItem(childId)
 
-    while (currentItem && currentItem.parent !== undefined) {
+    while (currentItem && currentItem.parent != null) {
       const parentItem = this.getItem(currentItem.parent)
       if (parentItem) {
         result.push(parentItem)

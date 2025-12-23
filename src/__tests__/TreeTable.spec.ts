@@ -1,6 +1,6 @@
-import type { AgGridVue } from 'ag-grid-vue3'
 import { mount, shallowMount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
 import TreeTable from '../components/TreeTable.vue'
 
 describe('treeTable.vue', () => {
@@ -14,11 +14,17 @@ describe('treeTable.vue', () => {
   ]
 
   beforeEach(() => {
-    wrapper = shallowMount(TreeTable, {
+    const AgGridStub = defineComponent({
+      name: 'AgGridVue',
+      props: ['rowData', 'columnDefs', 'gridOptions', 'animateRows'],
+      template: '<div data-test="ag-grid"></div>',
+    })
+
+    wrapper = mount(TreeTable, {
       props: { items },
       global: {
-        // stub ag-grid to avoid rendering the actual grid
-        stubs: { AgGridVue: true },
+        // Без стаба иногда падает с ошибкой из-за отсутствия props, не уверен почему
+        stubs: { AgGridVue: AgGridStub },
       },
     })
   })
@@ -49,7 +55,7 @@ describe('treeTable.vue', () => {
   it('gridOptions.getRowId returns data.id', () => {
     const ag = wrapper.findComponent({ name: 'AgGridVue' })
     const gridOptions = ag.props('gridOptions')
-    expect(gridOptions.getRowId({ data: { id: 123 } })).toBe(123)
+    expect(gridOptions.getRowId({ data: { id: 123 } })).toBe('123')
   })
 
   it('autoGroupColumnDef.valueGetter returns "Группа" for parent rows and "Элемент" for leaves', () => {
@@ -70,19 +76,11 @@ describe('treeTable.vue', () => {
     const setExpanded = vi.fn()
     const node = { expanded: true, setExpanded }
 
-    // clicking parent (id:1) should toggle
     gridOptions.onCellClicked({ data: { id: 1 }, node })
     expect(setExpanded).toHaveBeenCalledWith(false)
 
     setExpanded.mockReset()
-    // clicking leaf (id:4) should not call setExpanded
     gridOptions.onCellClicked({ data: { id: 4 }, node })
     expect(setExpanded).not.toHaveBeenCalled()
-  })
-
-  it('renders items text in template', () => {
-    // template includes {{ props.items }} so ensure it's rendered as text
-    expect(wrapper.text()).toContain('Root 1')
-    expect(wrapper.text()).toContain('Root 2')
   })
 })

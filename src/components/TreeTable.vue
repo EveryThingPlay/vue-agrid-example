@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import type { ColDef, GridOptions } from 'ag-grid-community'
+import type { CellClickedEvent, ColDef, GetRowIdParams, GridOptions, ValueGetterParams } from 'ag-grid-community'
+import type { ComputedRef } from 'vue'
 import { AgGridVue } from 'ag-grid-vue3'
+import { computed } from 'vue'
 
 const props = defineProps<{
   items: Item[]
 }>()
 
-const columnDefs: ColDef<Item>[] = [
+const columnDefs: ComputedRef<ColDef<Item>[]> = computed(() => [
   {
     headerName: '№ п/п',
     valueGetter: (params) => {
@@ -22,9 +24,9 @@ const columnDefs: ColDef<Item>[] = [
     flex: 1,
     resizable: false,
   },
-]
+])
 
-const gridOptions: GridOptions<Item> = {
+const gridOptions: ComputedRef<GridOptions<Item>> = computed(() => ({
   treeData: true,
   treeDataParentIdField: 'parent',
 
@@ -35,22 +37,22 @@ const gridOptions: GridOptions<Item> = {
   },
   autoGroupColumnDef: {
     headerName: 'Категория',
-    valueGetter: (params: any) => {
+    valueGetter: (params: ValueGetterParams<Item>) => {
       const data = params.data
       return data && props.items.some(item => item.parent === data.id) ? 'Группа' : 'Элемент'
     },
   },
-  getRowId: (params: any) => {
-    return params.data.id
+  getRowId: (params: GetRowIdParams<Item>) => {
+    return String(params.data.id)
   },
   groupDefaultExpanded: -1,
-  onCellClicked: (params: any) => {
-    const isParent = props.items.some(item => item.parent === params.data.id)
+  onCellClicked: (params: CellClickedEvent<Item>) => {
+    const isParent = props.items.some(item => item.parent === params.data?.id)
     if (isParent && params.node) {
       params.node.setExpanded(!params.node.expanded)
     }
   },
-}
+}))
 </script>
 
 <template>
@@ -62,7 +64,6 @@ const gridOptions: GridOptions<Item> = {
     :grid-options="gridOptions"
     :animate-rows="true"
   />
-  {{ props.items }}
 </template>
 
 <style scoped>
